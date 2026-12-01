@@ -1,9 +1,11 @@
+import { siteConfig } from "../lib/seo";
+
 export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="footer-links">
         <a
-          href="https://x.com/ryuuuu092"
+          href={siteConfig.xUrl}
           target="_blank"
           rel="noreferrer"
           aria-label="X"
