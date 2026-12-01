@@ -17,6 +17,7 @@ export const siteConfig = {
   description:
     "気温、湿度、風、雨、雲量、月明かりから、今夜このエリアで夜間昆虫が飛びやすいかを推定します。",
   locale: "ja_JP",
+  authorName: "helloryu092",
   xUrl: "https://x.com/helloryu092",
   githubUrl: "https://github.com/ryunosuke0922/yoru-mushi-index",
 };

@@ -22,8 +22,8 @@ export const metadata: Metadata = {
     "月明かり",
     "夜の飛翔条件",
   ],
-  authors: [{ name: "ryuuuu092", url: siteConfig.xUrl }],
-  creator: "ryuuuu092",
+  authors: [{ name: siteConfig.authorName, url: siteConfig.xUrl }],
+  creator: siteConfig.authorName,
   publisher: siteConfig.name,
   formatDetection: {
     telephone: false,
@@ -72,7 +72,7 @@ export default function RootLayout({
     inLanguage: "ja",
     creator: {
       "@type": "Person",
-      name: "ryuuuu092",
+      name: siteConfig.authorName,
       sameAs: [siteConfig.xUrl, siteConfig.githubUrl],
     },
   };

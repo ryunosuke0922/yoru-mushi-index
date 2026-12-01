@@ -132,7 +132,7 @@ export default async function AreaPage({ params }: AreaPageProps) {
                 description: `${area.name}を対象に、Open-Meteo の気象予報、SunCalc の月条件、季節と広域環境の補正から、夜間昆虫が飛翔しやすい条件を日別に推定した指数データです。具体的な観察地点、街灯、採集地、生息地、内部計算用の代表座標は含みません。`,
                 creator: {
                   "@type": "Person",
-                  name: "ryuuuu092",
+                  name: siteConfig.authorName,
                   sameAs: [siteConfig.xUrl, siteConfig.githubUrl],
                 },
                 url: shareUrl,
