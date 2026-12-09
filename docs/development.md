@@ -66,7 +66,7 @@ pnpm build
 Local development can use `.env.local`.
 
 ```txt
-NEXT_PUBLIC_SITE_URL=https://yorumushi.com
+NEXT_PUBLIC_SITE_URL=https://yoru-mushi-index.vercel.app
 NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 ```
 

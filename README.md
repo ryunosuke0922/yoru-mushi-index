@@ -11,10 +11,8 @@
 ## Production
 
 ```txt
-https://yorumushi.com
+https://yoru-mushi-index.vercel.app
 ```
-
-`www.yorumushi.com` は `yorumushi.com` へリダイレクトします。
 
 ## Features
 
@@ -107,7 +105,7 @@ This project is configured to use pnpm via `packageManager`.
 ## Environment
 
 ```bash
-NEXT_PUBLIC_SITE_URL=https://yorumushi.com
+NEXT_PUBLIC_SITE_URL=https://yoru-mushi-index.vercel.app
 NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 ```
 

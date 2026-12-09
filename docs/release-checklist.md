@@ -21,10 +21,8 @@
 
 ## Production
 
-- [ ] `https://yorumushi.com/` が 200 を返す
-- [ ] `https://www.yorumushi.com/` が `https://yorumushi.com/` へ redirect する
-- [ ] Vercel の primary domain が `yorumushi.com`
-- [ ] `NEXT_PUBLIC_SITE_URL=https://yorumushi.com`
+- [ ] `https://yoru-mushi-index.vercel.app/` が 200 を返す
+- [ ] `NEXT_PUBLIC_SITE_URL=https://yoru-mushi-index.vercel.app`
 - [ ] `NEXT_PUBLIC_GA_MEASUREMENT_ID` が Production に設定済み
 - [ ] Google Analytics タグが本番 HTML に出力されている
 
@@ -37,9 +35,9 @@
 
 ## SEO
 
-- [ ] canonical URL が `https://yorumushi.com` を指す
-- [ ] OG URL / Twitter image URL が `https://yorumushi.com` を指す
-- [ ] `/robots.txt` が `https://yorumushi.com/sitemap.xml` を指す
+- [ ] canonical URL が `https://yoru-mushi-index.vercel.app` を指す
+- [ ] OG URL / Twitter image URL が `https://yoru-mushi-index.vercel.app` を指す
+- [ ] `/robots.txt` が `https://yoru-mushi-index.vercel.app/sitemap.xml` を指す
 - [ ] `/sitemap.xml` に公開ページが含まれる
 
 ## Location Safety

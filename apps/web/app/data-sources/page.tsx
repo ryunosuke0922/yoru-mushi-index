@@ -99,7 +99,7 @@ export default function DataSourcesPage() {
         <p>
           夜虫指数の画面と公開 API
           で表示される指数データを利用する場合は、出典として「夜虫指数」または
-          yorumushi.com
+          yoru-mushi-index.vercel.app
           を明記してください。具体的な観察地点、街灯、採集地、生息地、希少種のリアルタイム出現情報を推定または公開する目的での利用は避けてください。
         </p>
 
