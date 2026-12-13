@@ -43,43 +43,56 @@ export function ForecastImageShareButton({
   url,
   shareText,
 }: ForecastImageShareButtonProps) {
-  const [status, setStatus] = useState<"idle" | "done">("idle");
+  const [status, setStatus] = useState<"idle" | "done" | "failed">("idle");
 
   async function handleClick() {
-    const blob = await createForecastImage({
-      areaName,
-      timeSummary,
-      date,
-      label,
-      partial,
-      reasons,
-      score,
-    });
-    const file = new File([blob], `yoru-mushi-index-${date}.png`, {
-      type: "image/png",
-    });
+    try {
+      const blob = await createForecastImage({
+        areaName,
+        timeSummary,
+        date,
+        label,
+        partial,
+        reasons,
+        score,
+      });
+      const file = new File([blob], `yoru-mushi-index-${date}.png`, {
+        type: "image/png",
+      });
 
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
+      if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({
           files: [file],
           text: `${shareText}\n${url}`,
           title: "夜虫指数",
         });
-      } catch {
-        // Native share can be cancelled by the user.
+      } else {
+        downloadBlob(blob, file.name);
       }
-    } else {
-      downloadBlob(blob, file.name);
+
+      setStatus("done");
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        // The user closed the share sheet; nothing failed.
+        return;
+      }
+
+      console.warn("Forecast image share failed.", error);
+      setStatus("failed");
     }
 
-    setStatus("done");
     window.setTimeout(() => setStatus("idle"), 1800);
   }
 
   return (
     <Button
-      label={status === "done" ? "画像を作成済み" : "画像で共有"}
+      label={
+        status === "done"
+          ? "画像を作成済み"
+          : status === "failed"
+            ? "共有できません"
+            : "画像で共有"
+      }
       onClick={handleClick}
     />
   );
