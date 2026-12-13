@@ -1,4 +1,4 @@
-import { rainLevel, windLevel } from "@yoru-mushi-index/core";
+import { moonEffect, rainLevel, windLevel } from "@yoru-mushi-index/core";
 import type { Forecast } from "./forecast";
 
 type TimingForecast = Pick<Forecast, "score" | "bestTime" | "status"> & {
@@ -99,10 +99,12 @@ export function nightGuide(current: Pick<Forecast, "label" | "condition">) {
         ? "風または突風が強めで、飛翔を妨げる可能性があります。"
         : "雨と風の影響は大きくありません。";
 
+  const moon = {
+    illumination: condition.moonIllumination,
+    altitudeDeg: condition.moonAltitudeDeg,
+  };
   const moonGuide =
-    condition.moonIllumination >= 0.6 &&
-    condition.moonAltitudeDeg > 0 &&
-    condition.cloudCover < 60
+    moonEffect(moon, condition.cloudCover) !== "small"
       ? "月明かりによって、灯火に集まる虫の見つけやすさが変わる可能性があります。"
       : "月明かりの補正は限定的です。";
 

@@ -247,11 +247,23 @@ describe("nightGuide", () => {
 
   it.each([
     [
-      { moonIllumination: 0.6, moonAltitudeDeg: 1, cloudCover: 59 },
+      { moonIllumination: 0.25, moonAltitudeDeg: 1, cloudCover: 0 },
       "月明かりによって",
     ],
     [
-      { moonIllumination: 0.59, moonAltitudeDeg: 1, cloudCover: 0 },
+      { moonIllumination: 0.5, moonAltitudeDeg: 10, cloudCover: 50 },
+      "月明かりによって",
+    ],
+    [
+      { moonIllumination: 0.24, moonAltitudeDeg: 1, cloudCover: 0 },
+      "月明かりの補正は限定的です。",
+    ],
+    [
+      { moonIllumination: 0.6, moonAltitudeDeg: 1, cloudCover: 59 },
+      "月明かりの補正は限定的です。",
+    ],
+    [
+      { moonIllumination: 1, moonAltitudeDeg: 0, cloudCover: 0 },
       "月明かりの補正は限定的です。",
     ],
   ])("月明かりの区分を説明する %j", (overrides, expected) => {
