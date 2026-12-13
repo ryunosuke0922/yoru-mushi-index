@@ -4,6 +4,11 @@ import { forecastSearchParams } from "../../../lib/forecastRequest";
 
 export async function GET(request: Request) {
   const { areaId, date } = forecastSearchParams(request);
+
+  if (!date) {
+    return NextResponse.json({ error: "Invalid date" }, { status: 400 });
+  }
+
   const forecasts = await buildWeeklyForecast(areaId, date);
 
   if (forecasts.length === 0) {

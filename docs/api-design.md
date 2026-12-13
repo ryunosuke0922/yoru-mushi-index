@@ -41,7 +41,7 @@ Response:
 Query:
 
 - `areaId`: 粗いエリア ID。未指定時は `tokyo-tama-20km-01`。
-- `date`: `YYYY-MM-DD`。未指定時は Asia/Tokyo の今日。
+- `date`: `YYYY-MM-DD`。未指定時は Asia/Tokyo の今日。形式が違う値や実在しない日付（例: `2026-02-30`）は HTTP 400 と `{ "error": "Invalid date" }` を返す。
 
 Example:
 
@@ -100,7 +100,7 @@ Open-Meteo は起点日の前日から最終予報日の翌日までを1回で�
 Query:
 
 - `areaId`: 粗いエリア ID。未指定時は `tokyo-tama-20km-01`。
-- `date`: `YYYY-MM-DD`。未指定時は Asia/Tokyo の今日。この日を起点に 7 日分を返す。
+- `date`: `YYYY-MM-DD`。未指定時は Asia/Tokyo の今日。この日を起点に 7 日分を返す。不正な値は `/api/forecast` と同じく HTTP 400。
 
 Example:
 

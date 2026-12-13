@@ -75,6 +75,22 @@ describe("GET /api/forecast", () => {
     expectNoCoordinates(body);
   });
 
+  it.each(["foo", "2026-6-1", "2026-13-01", "2026-02-30"])(
+    "不正な日付 %s は気象データを取得せず 400 を返す",
+    async (date) => {
+      const response = await GET(
+        new Request(
+          `http://localhost/api/forecast?areaId=tokyo-tama-20km-01&date=${date}`,
+        ),
+      );
+      const body = await response.json();
+
+      expect(response.status).toBe(400);
+      expect(body).toEqual({ error: "Invalid date" });
+      expect(fetchOpenMeteoForecast).not.toHaveBeenCalled();
+    },
+  );
+
   it("未対応エリアは 404 を返す", async () => {
     const response = await GET(
       new Request("http://localhost/api/forecast?areaId=missing-area"),
