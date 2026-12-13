@@ -12,9 +12,8 @@ const hourlyVariables = [
 export async function fetchOpenMeteoForecast(input: {
   latitude: number;
   longitude: number;
-  date: string;
-  startDate?: string;
-  endDate?: string;
+  startDate: string;
+  endDate: string;
   fetchOptions?: RequestInit;
 }): Promise<OpenMeteoForecastResponse> {
   const params = new URLSearchParams({
@@ -23,8 +22,8 @@ export async function fetchOpenMeteoForecast(input: {
     hourly: hourlyVariables,
     wind_speed_unit: "ms",
     timezone: "Asia/Tokyo",
-    start_date: input.startDate ?? input.date,
-    end_date: input.endDate ?? input.date,
+    start_date: input.startDate,
+    end_date: input.endDate,
   });
 
   const response = await fetch(

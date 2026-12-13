@@ -31,6 +31,12 @@ export type ScoreReason = {
   tone: ScoreReasonTone;
 };
 
+export type MoonEffect = "small" | "medium" | "large";
+
+export type WindLevel = "calm" | "gentle" | "breezy" | "strong";
+
+export type RainLevel = "dry" | "rain" | "heavyRain";
+
 export type TaxaScores = {
   moths: number;
   beetles: number;
@@ -40,5 +46,5 @@ export type TaxaScores = {
 export type HourlyScore = WeatherHour & {
   score: number;
   label: ScoreLabel;
-  moonEffect: "small" | "medium" | "large";
+  moonEffect: MoonEffect;
 };

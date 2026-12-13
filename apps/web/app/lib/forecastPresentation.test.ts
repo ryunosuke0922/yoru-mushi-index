@@ -3,7 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { fetchOpenMeteoForecast } from "@yoru-mushi-index/weather";
 import { buildForecast } from "./forecast";
-import { forecastTiming } from "./forecastPresentation";
+import {
+  forecastSummary,
+  forecastTiming,
+  nightGuide,
+} from "./forecastPresentation";
 import { createForecastImage } from "../components/ForecastImageShareButton";
 import {
   ForecastDashboard,
@@ -198,3 +202,93 @@ it.each([
     }
   },
 );
+
+describe("nightGuide", () => {
+  const baseCondition = {
+    time: "2026-06-05T20:00",
+    intervalEnd: "2026-06-05T21:00",
+    temperature: 20,
+    humidity: 60,
+    precipitation: 0,
+    windSpeed: 1,
+    windGust: 2,
+    cloudCover: 100,
+    moonIllumination: 0,
+    moonPhase: 0,
+    moonAltitudeDeg: -10,
+    recentRainMm24h: 0,
+  };
+  const guideFor = (overrides: Partial<typeof baseCondition>) =>
+    nightGuide({
+      label: "普通",
+      condition: { ...baseCondition, ...overrides },
+    });
+
+  it.each([
+    [{ precipitation: 0.49 }, "雨と風の影響は大きくありません。"],
+    [{ precipitation: 0.5 }, "観察時間帯の雨が減点要素です。"],
+    [{ precipitation: 0.5, windSpeed: 10 }, "観察時間帯の雨が減点要素です。"],
+    [{ windSpeed: 4, windGust: 7 }, "雨と風の影響は大きくありません。"],
+    [{ windSpeed: 4.01 }, "風または突風が強めで"],
+    [{ windGust: 7.01 }, "風または突風が強めで"],
+    [{ windSpeed: 20, windGust: 30 }, "風または突風が強めで"],
+  ])("雨と風の区分を説明する %j", (overrides, expected) => {
+    expect(guideFor(overrides)).toContain(expected);
+  });
+
+  it.each([
+    [{ temperature: 22 }, "気温は比較的高めです。"],
+    [{ temperature: 21.9, humidity: 49 }, "湿度が低めで"],
+    [{ temperature: 18, humidity: 50 }, "風や雨の影響も合わせて見る夜です。"],
+    [{ temperature: 17.9 }, "気温が低めで"],
+  ])("気温と湿度の区分を説明する %j", (overrides, expected) => {
+    expect(guideFor(overrides)).toContain(expected);
+  });
+
+  it.each([
+    [
+      { moonIllumination: 0.6, moonAltitudeDeg: 1, cloudCover: 59 },
+      "月明かりによって",
+    ],
+    [
+      { moonIllumination: 0.59, moonAltitudeDeg: 1, cloudCover: 0 },
+      "月明かりの補正は限定的です。",
+    ],
+  ])("月明かりの区分を説明する %j", (overrides, expected) => {
+    expect(guideFor(overrides)).toContain(expected);
+  });
+
+  it("指数がない夜は判定できないと返す", () => {
+    expect(nightGuide({ label: null, condition: null })).toBe(
+      "必要な気象データがそろっていないため、今夜の観察条件は判定できません。",
+    );
+  });
+});
+
+describe("forecastSummary", () => {
+  const area = { name: "東京都 多摩エリア" } as Parameters<
+    typeof forecastSummary
+  >[0]["area"];
+
+  it("日付と指数を要約する", () => {
+    expect(
+      forecastSummary(
+        { area, date: "2026-06-05", score: 72, label: "高い" },
+        "要約。",
+      ),
+    ).toBe(
+      "2026年6月5日夜の東京都 多摩エリアの夜虫指数は72点（高い）です。要約。",
+    );
+  });
+
+  it("指数がない夜は算出できないと返す", () => {
+    expect(
+      forecastSummary(
+        { area, date: "2026-06-05", score: null, label: null },
+        "要約。",
+      ),
+    ).toBe(
+      "2026年6月5日夜の東京都 多摩エリアは、必要な気象データがそろわず夜虫指数を算出できません。",
+    );
+  });
+});

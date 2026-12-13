@@ -15,6 +15,8 @@ import { recentRainMm24h, type WeatherSample } from "@yoru-mushi-index/weather";
 const targetHours = new Set(["19", "20", "21", "22", "23"]);
 const hourMs = 60 * 60 * 1000;
 
+export const expectedHourCount = targetHours.size;
+
 export type ForecastHourlyScore = HourlyScore & {
   intervalEnd: string;
   moonIllumination: number;

@@ -17,6 +17,7 @@ import {
 import { addDays } from "./format";
 import {
   buildHourlyScores,
+  expectedHourCount,
   findBestHour,
   formatBestTime,
   toForecastCondition,
@@ -93,7 +94,7 @@ function buildForecastFromWeather(
   const bestHour = findBestHour(hourly);
   const score = bestHour?.score ?? null;
   const status: ForecastStatus =
-    hourly.length === 5
+    hourly.length === expectedHourCount
       ? "available"
       : hourly.length > 0
         ? "partial"
@@ -112,14 +113,14 @@ function buildForecastFromWeather(
     status,
     dataSource: weather.source,
     availableHours: hourly.length,
-    expectedHours: 5,
+    expectedHours: expectedHourCount,
     modelVersion: "heuristic-v0.2",
     calibration: "uncalibrated",
     dataNotice:
       status === "unavailable"
         ? "必要な気象データを取得できないため、指数を表示できません。時間をおいて再度ご確認ください。"
         : status === "partial"
-          ? `気象データのある ${hourly.length} / 5 時間帯だけを表示しています。`
+          ? `気象データのある ${hourly.length} / ${expectedHourCount} 時間帯だけを表示しています。`
           : null,
     score,
     label: score === null ? null : scoreLabel(score),
@@ -157,7 +158,6 @@ async function fetchWeatherHours(
     const forecast = await fetchOpenMeteoForecast({
       latitude: area.latitude,
       longitude: area.longitude,
-      date: firstNight,
       // Rain history begins the day before; the last interval ends the next midnight.
       startDate: addDays(firstNight, -1),
       endDate: addDays(lastNight, 1),
@@ -165,8 +165,11 @@ async function fetchWeatherHours(
     });
 
     return { hours: normalizeWeatherHours(forecast), source: "open-meteo" };
-  } catch {
-    console.warn("Open-Meteo weather unavailable. No substitute data used.");
+  } catch (error) {
+    console.warn(
+      "Open-Meteo weather unavailable. No substitute data used.",
+      error,
+    );
     return { hours: [], source: "unavailable" };
   }
 }

@@ -15,7 +15,7 @@ export function SiteFooter() {
           </svg>
         </a>
         <a
-          href="https://github.com/ryunosuke0922/yoru-mushi-index"
+          href={siteConfig.githubUrl}
           target="_blank"
           rel="noreferrer"
           aria-label="GitHub"

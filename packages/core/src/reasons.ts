@@ -5,7 +5,7 @@ import type {
   ScoreReasonTone,
   WeatherHour,
 } from "./types";
-import { moonEffect } from "./score";
+import { moonEffect, rainLevel, windLevel } from "./score";
 
 export function scoreReasons(
   weather: WeatherHour,
@@ -32,17 +32,18 @@ export function scoreReasons(
     reasons.push(reason("季節的に飛翔しやすい時期です", "positive"));
   }
 
-  if (weather.windSpeed <= 2 && weather.windGust <= 4) {
+  const wind = windLevel(weather.windSpeed, weather.windGust);
+  if (wind === "calm") {
     reasons.push(reason("風が弱いです", "positive"));
-  } else if (weather.windSpeed <= 4 && weather.windGust <= 7) {
+  } else if (wind === "gentle") {
     reasons.push(reason("風は比較的穏やかです", "positive"));
-  } else if (weather.windSpeed <= 6 && weather.windGust <= 10) {
+  } else if (wind === "breezy") {
     reasons.push(reason("風がやや強めです", "negative"));
   } else {
     reasons.push(reason("風が強いです", "negative"));
   }
 
-  if (weather.precipitation >= 0.5) {
+  if (rainLevel(weather.precipitation) !== "dry") {
     reasons.push(reason("観察時間帯に雨が予想されています", "negative"));
   } else if (area.recentRainMm24h >= 1) {
     reasons.push(reason("直近の雨による湿り気を見込んでいます", "positive"));

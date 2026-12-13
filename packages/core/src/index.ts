@@ -4,6 +4,8 @@ export {
   calculateNightInsectScore,
   calculateTaxaScores,
   moonEffect,
+  rainLevel,
+  windLevel,
 } from "./score";
 export { seasonForMonth, type RegionalSeason } from "./season";
 export type {

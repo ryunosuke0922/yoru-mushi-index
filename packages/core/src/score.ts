@@ -2,8 +2,11 @@ import { clamp } from "./clamp";
 import type {
   AreaCondition,
   MoonCondition,
+  MoonEffect,
+  RainLevel,
   TaxaScores,
   WeatherHour,
+  WindLevel,
 } from "./types";
 
 export function calculateNightInsectScore(
@@ -55,29 +58,52 @@ function applyWeatherCap(score: number, weather: WeatherHour): number {
   // thresholds. Reuse the existing rain/wind categories so favorable factors
   // cannot cancel adverse weather into an ordinary or high observation score.
   // The same guardrails apply to taxa scores after their individual bonuses.
-  if (
-    weather.precipitation >= 2 ||
-    weather.windSpeed > 6 ||
-    weather.windGust > 10
-  ) {
+  const rain = rainLevel(weather.precipitation);
+  const wind = windLevel(weather.windSpeed, weather.windGust);
+
+  if (rain === "heavyRain" || wind === "strong") {
     return Math.min(score, 29);
   }
 
-  if (
-    weather.precipitation >= 0.5 ||
-    weather.windSpeed > 4 ||
-    weather.windGust > 7
-  ) {
+  if (rain === "rain" || wind === "breezy") {
     return Math.min(score, 49);
   }
 
   return score;
 }
 
+export function windLevel(windSpeed: number, windGust: number): WindLevel {
+  if (windSpeed <= 2 && windGust <= 4) {
+    return "calm";
+  }
+
+  if (windSpeed <= 4 && windGust <= 7) {
+    return "gentle";
+  }
+
+  if (windSpeed <= 6 && windGust <= 10) {
+    return "breezy";
+  }
+
+  return "strong";
+}
+
+export function rainLevel(precipitation: number): RainLevel {
+  if (precipitation >= 2) {
+    return "heavyRain";
+  }
+
+  if (precipitation >= 0.5) {
+    return "rain";
+  }
+
+  return "dry";
+}
+
 export function moonEffect(
   moon: MoonCondition,
   cloudCover: number,
-): "small" | "medium" | "large" {
+): MoonEffect {
   const visibleMoon = visibleMoonRatio(moon, cloudCover);
 
   if (visibleMoon >= 0.55) {
@@ -191,28 +217,25 @@ function humidityScore(humidity: number): number {
   return -6;
 }
 
+const windScores: Record<WindLevel, number> = {
+  calm: 12,
+  gentle: 4,
+  breezy: -10,
+  strong: -20,
+};
+
 function windScore(windSpeed: number, windGust: number): number {
-  if (windSpeed <= 2 && windGust <= 4) {
-    return 12;
-  }
-
-  if (windSpeed <= 4 && windGust <= 7) {
-    return 4;
-  }
-
-  if (windSpeed <= 6 && windGust <= 10) {
-    return -10;
-  }
-
-  return -20;
+  return windScores[windLevel(windSpeed, windGust)];
 }
 
 function rainScore(precipitation: number, recentRainMm24h: number): number {
-  if (precipitation >= 2) {
+  const rain = rainLevel(precipitation);
+
+  if (rain === "heavyRain") {
     return -18;
   }
 
-  if (precipitation >= 0.5) {
+  if (rain === "rain") {
     return -8;
   }
 

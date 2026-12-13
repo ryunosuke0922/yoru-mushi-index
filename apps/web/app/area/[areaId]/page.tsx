@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { findAreaById, findNearbyAreas } from "@yoru-mushi-index/area";
+import {
+  areaForecastScope,
+  findAreaById,
+  findNearbyAreas,
+} from "@yoru-mushi-index/area";
 import {
   ForecastDashboard,
   WeeklyForecastList,
@@ -11,14 +15,17 @@ import {
 import { ForecastImageShareButton } from "../../components/ForecastImageShareButton";
 import { ForecastShareButton } from "../../components/ForecastShareButton";
 import { PageIntro, PageScaffold } from "../../components/PageScaffold";
-import { buildWeeklyForecast, type Forecast } from "../../lib/forecast";
+import { buildWeeklyForecast } from "../../lib/forecast";
 import { todayKey } from "../../lib/format";
-import { forecastTiming } from "../../lib/forecastPresentation";
+import {
+  forecastSummary,
+  forecastTiming,
+  nightGuide,
+} from "../../lib/forecastPresentation";
 import {
   areaForecastTitle,
   areaForecastDescription,
 } from "../../lib/areaPresentation";
-import { areaForecastScope } from "@yoru-mushi-index/area";
 import {
   absoluteUrl,
   createBreadcrumbJsonLd,
@@ -113,7 +120,7 @@ export default async function AreaPage({ params }: AreaPageProps) {
       </>
     );
   }
-  const nightGuide = createNightGuide(current);
+  const guide = nightGuide(current);
 
   const pageJsonLd = {
     "@context": "https://schema.org",
@@ -208,7 +215,7 @@ export default async function AreaPage({ params }: AreaPageProps) {
       <ForecastDashboard forecast={current} />
       <section className="data-section night-guide-section">
         <h2>今夜の見方</h2>
-        <p>{nightGuide}</p>
+        <p>{guide}</p>
         <div className="document-link-panel">
           <Link href="/conditions">夜に虫が飛びやすい条件</Link>
           <Link href="/scoring">指数の計算方法</Link>
@@ -219,55 +226,4 @@ export default async function AreaPage({ params }: AreaPageProps) {
       {firstHour && <a href={weekApiPath}>この地域の週間予報をJSONで見る</a>}
     </PageScaffold>
   );
-}
-
-function forecastSummary(forecast: Forecast, timeSummary: string) {
-  const [year, month, day] = forecast.date.split("-");
-  const night = `${year}年${Number(month)}月${Number(day)}日夜の${forecast.area.name}`;
-  if (forecast.score === null) {
-    return `${night}は、必要な気象データがそろわず夜虫指数を算出できません。`;
-  }
-  return `${night}の夜虫指数は${forecast.score}点（${forecast.label}）です。${timeSummary}`;
-}
-
-const goodConditionsGuide = "今夜は観察条件が良い寄りです。";
-const guideByLabel = {
-  とても高い: goodConditionsGuide,
-  高い: goodConditionsGuide,
-  普通: "今夜は条件がそろう時間を選ぶと見やすい見込みです。",
-  低い: "今夜は条件が伸びにくく、短時間の確認向きです。",
-  とても低い: "今夜は夜間飛翔が控えめになりやすい条件です。",
-} satisfies Record<NonNullable<Forecast["label"]>, string>;
-
-function createNightGuide(current: Forecast) {
-  const condition = current.condition;
-  if (current.label === null || !condition) {
-    return "必要な気象データがそろっていないため、今夜の観察条件は判定できません。";
-  }
-  const scoreGuide = guideByLabel[current.label];
-
-  const weatherGuide =
-    condition.temperature >= 22
-      ? "気温は比較的高めです。好適な気温や湿度は虫の種類や時期によって異なります。"
-      : condition.temperature < 18
-        ? "気温が低めで、他の条件が良くても活動は抑えられやすいです。"
-        : condition.humidity < 50
-          ? "湿度が低めで、乾いた夜として見ます。"
-          : "気温と湿度に加え、風や雨の影響も合わせて見る夜です。";
-
-  const windRainGuide =
-    condition.precipitation >= 0.5
-      ? "観察時間帯の雨が減点要素です。"
-      : condition.windSpeed > 4 || condition.windGust > 7
-        ? "風または突風が強めで、飛翔を妨げる可能性があります。"
-        : "雨と風の影響は大きくありません。";
-
-  const moonGuide =
-    condition.moonIllumination >= 0.6 &&
-    condition.moonAltitudeDeg > 0 &&
-    condition.cloudCover < 60
-      ? "月明かりによって、灯火に集まる虫の見つけやすさが変わる可能性があります。"
-      : "月明かりの補正は限定的です。";
-
-  return `${scoreGuide}${weatherGuide}${windRainGuide}${moonGuide}指数は広域エリアの目安で、具体的な観察地点を示すものではありません。`;
 }
