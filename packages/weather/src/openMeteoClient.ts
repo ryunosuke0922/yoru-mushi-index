@@ -8,6 +8,7 @@ const hourlyVariables = [
   "wind_gusts_10m",
   "cloud_cover",
 ].join(",");
+const requestTimeoutMs = 10_000;
 
 export async function fetchOpenMeteoForecast(input: {
   latitude: number;
@@ -28,7 +29,7 @@ export async function fetchOpenMeteoForecast(input: {
 
   const response = await fetch(
     `https://api.open-meteo.com/v1/forecast?${params}`,
-    input.fetchOptions,
+    { ...input.fetchOptions, signal: AbortSignal.timeout(requestTimeoutMs) },
   );
 
   if (!response.ok) {
